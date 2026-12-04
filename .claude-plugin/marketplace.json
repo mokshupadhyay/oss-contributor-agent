@@ -1,0 +1,14 @@
+{
+  "name": "oss-contributor-agent",
+  "owner": {
+    "name": "Moksh Upadhyay"
+  },
+  "plugins": [
+    {
+      "name": "oss-contributor",
+      "source": "./",
+      "description": "Find, fix, test and follow through on open-source pull requests, with permission profiles and safety hooks."
+    }
+  ],
+  "description": "The oss-contributor plugin: careful, rule-following open-source contribution with Claude Code."
+}

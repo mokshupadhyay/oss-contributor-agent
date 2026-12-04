@@ -1,0 +1,25 @@
+{
+  "name": "oss-contributor",
+  "version": "0.1.0",
+  "description": "An agent that finds real bugs in open-source projects, fixes them with tests, opens pull requests under each project's rules, and follows them through review until they merge.",
+  "author": {
+    "name": "Moksh Upadhyay",
+    "url": "https://github.com/mokshupadhyay"
+  },
+  "homepage": "https://github.com/mokshupadhyay/oss-contributor-agent",
+  "repository": "https://github.com/mokshupadhyay/oss-contributor-agent",
+  "license": "MIT",
+  "keywords": [
+    "open-source",
+    "pull-requests",
+    "github",
+    "agent",
+    "code-review"
+  ],
+  "network": {
+    "hosts": [
+      "api.github.com",
+      "github.com"
+    ]
+  }
+}
