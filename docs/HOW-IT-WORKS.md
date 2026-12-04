@@ -54,7 +54,7 @@ Every tick starts by reading `STATE.md`, so it does not matter which of these wo
 |---|---|---|
 | `gh` CLI, signed in by you | yes | everything on GitHub |
 | `git` with your identity set | yes | commits |
-| Python 3.9+ | yes | the scripts and the hook |
+| Python 3.10+ | yes | the scripts and the hook |
 | Each project's toolchain (Node, Go, Ruby, PHP, …) | per project | running its tests; if it is missing the agent says the check was not run |
 | A mail connector (for example Gmail) | no | reading GitHub notification mail as an extra prompt; never sending |
 | A browser tool, a phone or simulator | no | projects whose fix has to be seen running |

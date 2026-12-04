@@ -40,7 +40,7 @@ before it opens anything new. The current list is public:
 ## Install
 
 Requirements: [Claude Code](https://claude.com/claude-code), `git` with your name and email set,
-the [`gh` CLI](https://cli.github.com) signed in, Python 3.9 or newer.
+the [`gh` CLI](https://cli.github.com) signed in, Python 3.10 or newer.
 
 ```
 /plugin marketplace add mokshupadhyay/oss-contributor-agent
