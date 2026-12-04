@@ -161,7 +161,17 @@ class VetTest(unittest.TestCase):
         self.assertIn("dco_required", vet_repo.scan_text("Add a Signed-off-by line (git commit -s)."))
         self.assertIn("ai_disclosure_required", vet_repo.scan_text("## AI use\nRequired. Which tools wrote code?"))
         self.assertIn("issue_first", vet_repo.scan_text("Please open an issue first to discuss the change."))
+        self.assertIn("signed_commits_required", vet_repo.scan_text(
+            "All commits in a pull request must have a signature that GitHub verifies."))
         self.assertEqual(vet_repo.scan_text("Run the tests with make test."), {})
+
+    def test_ai_words_must_be_whole_words(self):
+        # both lines were real false alarms: "ai" inside "maintainers"
+        self.assertEqual(vet_repo.scan_text(
+            "Please disclose any vulnerabilities found responsibly - report security issues to the maintainers."), {})
+        self.assertEqual(vet_repo.scan_text("State the reason so maintainers can follow."), {})
+        self.assertIn("ai_disclosure_required", vet_repo.scan_text("Please disclose any use of AI tools in the PR."))
+        self.assertIn("ai_disclosure_required", vet_repo.scan_text("Indicate whether an LLM wrote the change."))
 
     def test_bot_checks_reveal_cla_and_dco(self):
         self.assertEqual(vet_repo.bot_flags(["license/cla", "build (3.12)"]), {"cla_required": "needs_human"})

@@ -31,17 +31,20 @@ FILES = [
 
 # (flag, verdict, pattern)
 RULES = [
-    ("ai_banned", "skip", r"(no|not accept|do not accept|don't accept|prohibit|ban|reject)[^.\n]{0,60}"
-                          r"(ai[- ]generated|llm|generative ai|ai[- ]assisted|chatgpt|copilot|machine[- ]generated)"),
-    ("ai_disclosure_required", "needs_human", r"(disclos|declare|state|indicate|label)[^.\n]{0,80}"
-                                               r"(ai|llm|generative|copilot|chatgpt|assistant)"
+    # whole words only: a bare "ai" also sits inside "maintainers" and "contains"
+    ("ai_banned", "skip", r"\b(no|not accept|do not accept|don't accept|prohibit\w*|ban\w*|reject\w*)\b[^.\n]{0,60}"
+                          r"\b(ai[- ]generated|llms?|generative ai|ai[- ]assisted|chatgpt|copilot|"
+                          r"machine[- ]generated)\b"),
+    ("ai_disclosure_required", "needs_human", r"\b(disclos\w*|declare|state|indicate|label)\b[^.\n]{0,80}"
+                                               r"\b(ai|llms?|generative|copilot|chatgpt|coding agents?)\b"
                                                r"|##+\s*ai (use|usage|disclosure)"),
     ("own_words_required", "needs_human", r"(in your own words|written by (a )?human|human[- ]written|"
                                            r"not (be )?(written|generated) by (an? )?(ai|llm))"),
     ("cla_required", "needs_human", r"contributor licen[cs]e agreement|\bCLA\b|cla-assistant|sign the cla"),
     ("dco_required", "needs_human", r"developer certificate of origin|\bDCO\b|signed-off-by|git commit -s\b"),
     ("signed_commits_required", "needs_human", r"(commits? (must|should|need to) be (gpg[- ])?signed|"
-                                                r"signed commits|verified commits|gpg sign)"),
+                                                r"signed commits|verified commits|gpg sign|signature that github verifies|"
+                                                r"commits?[^.\n]{0,60}\bverified\b)"),
     ("issue_first", "needs_human", r"(open|file|create)[^.\n]{0,40}issue[^.\n]{0,40}(first|before)|issue[- ]first|"
                                     r"(must|should) (be )?(linked|reference)[^.\n]{0,30}issue"),
     ("claim_issue_first", "needs_human", r"(assign(ed)?|claim)[^.\n]{0,40}(issue|before (you )?start)"),

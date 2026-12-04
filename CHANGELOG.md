@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Rules check: AI words must be whole words ("ai" inside "maintainers" caused false alarms); detects "signature that GitHub verifies" as a signed-commits rule.
+
 ## 0.2.0
 
 From the first day of real use.
