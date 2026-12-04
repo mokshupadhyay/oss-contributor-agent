@@ -36,12 +36,12 @@ List each point the reviewer made. Every one gets either a change or an answer.
 
 Use `fix-and-verify` again: the new commit gets the same checks as the first one, including the
 suites beyond the unit tests. Add a test for each case the reviewer listed, using their examples
-exactly. Push a new commit on the same branch; never force-push.
+exactly. Push a new commit on the same branch; never force-push. For a conflict, merge the
+upstream default branch into the branch, resolve, run the tests, push.
 
 If the maintainer asks you to squash or rebase, that rewrites the branch and needs a force-push.
 The hook blocks it for you on purpose. Prepare nothing destructive: tell the user what was asked,
-with the exact commands, and let them do it or approve it. For a conflict, merge the upstream default branch into the branch, resolve,
-run the tests, push.
+with the exact commands, and let them do it or approve it.
 
 ## Write the reply
 
