@@ -1,6 +1,6 @@
 {
   "name": "oss-contributor",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "An agent that finds real bugs in open-source projects, fixes them with tests, opens pull requests under each project's rules, and follows them through review until they merge.",
   "author": {
     "name": "Moksh Upadhyay",

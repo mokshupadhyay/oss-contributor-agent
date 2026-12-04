@@ -58,8 +58,8 @@ the reading: verdict, the rules that apply, the test and lint commands, the targ
 
 Clone into `~/.oss-agent/work/<name>`. Name the remotes so they cannot be confused:
 `origin` is upstream (read-only for you) and `fork` is the user's fork. Create the fork with
-`gh repo fork --remote=false` only when a fix is ready, and only in a profile that allows it.
-Confirm the fork's parent before any push; `preflight.py` does this.
+`gh repo fork owner/name --clone=false` only when a fix is ready, and only in a profile that allows it.
+Then add it as the `fork` remote yourself and wait a few seconds: a new fork is not readable straight away. Confirm the fork's parent before any push; `preflight.py` does this, so run it and push only if it passes (chain them with `&&`).
 
 Clones are large. When disk space matters, `python3 $S/cleanup_clones.py` lists the clones whose
 work is all on a remote; delete only those, and only when the user asks.
