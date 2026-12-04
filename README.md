@@ -11,6 +11,24 @@ It was built from the notes of one real run of AI-assisted open-source contribut
 wrong in that run is in [docs/LESSONS.md](docs/LESSONS.md), and each lesson is now a rule, a
 script or a check.
 
+## Where it came from
+
+This plugin was written **after** a manual, AI-assisted run with Claude Code, and it packages
+what that run taught. The numbers below are from that run, not from this plugin, which is new
+and has no track record yet.
+
+| On 4 December 2026 | |
+|---|---|
+| Pull requests merged into public repositories the author did not own | 124 |
+| Still open at that point | 142 |
+
+How to read them: 117 of the merged pull requests, across 60 repositories, were checked one by
+one (really merged, merged by someone else, public repository, no push access); the later ones
+are from GitHub search. Many were small fixes, and one group of 14 landed in a single project.
+More were open than merged, which is the main reason this agent sweeps and answers reviews
+before it opens anything new. The current list is public:
+[merged pull requests](https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Amokshupadhyay+-user%3Amokshupadhyay).
+
 ## What it does on each tick
 
 1. **Sweeps** every open pull request you have in outside repositories: merges, review comments, real CI failures, conflicts.
