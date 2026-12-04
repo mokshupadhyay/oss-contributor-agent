@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -83,6 +84,36 @@ class SweepTest(unittest.TestCase):
         self.assertEqual(sweep_prs.classify(pr, "alice")["bucket"], "approved")
         self.assertEqual(sweep_prs.classify(dict(pr, mergeable="CONFLICTING"), "alice")["bucket"], "conflict")
 
+    def test_answered_thread_is_not_open(self):
+        thread = {"isResolved": False, "isOutdated": False, "comments": {"nodes": [
+            dict(comment("maint", "2026-01-02T00:00:00Z", "add tests"), path="a.go")]}}
+        pr = make_pr(reviewDecision="CHANGES_REQUESTED", reviewThreads={"nodes": [thread]},
+                     comments={"nodes": [comment("alice", "2026-01-03T00:00:00Z", "done in abc")]})
+        result = sweep_prs.classify(pr, "alice")
+        self.assertEqual(result["open_threads"], [])
+        self.assertTrue(result["stale_request"])
+
+    def test_acknowledgement_holds_until_something_changes(self):
+        contexts = {"nodes": [{"__typename": "CheckRun", "name": "lint", "conclusion": "FAILURE"}]}
+        commit = {"oid": "a" * 40, "committedDate": "2026-01-01T00:00:00Z",
+                  "statusCheckRollup": {"contexts": contexts}}
+        row = sweep_prs.classify(make_pr(commits={"nodes": [{"commit": commit}]}), "alice")
+        self.assertEqual(row["bucket"], "real_ci_failure")
+        with tempfile.TemporaryDirectory() as folder:
+            last, acks = os.path.join(folder, "last.json"), os.path.join(folder, "acks.json")
+            with open(last, "w") as handle:
+                json.dump([row], handle)
+            sweep_prs.acknowledge("o/r#7", "lint fails in a file we did not touch", last, acks)
+            with self.assertRaises(ValueError):
+                sweep_prs.acknowledge("o/r#99", "", last, acks)
+            saved = sweep_prs.load_acks(acks)
+        same = sweep_prs.apply_acks([dict(row)], saved)[0]
+        self.assertEqual((same["bucket"], same["was"]), ("acknowledged", "real_ci_failure"))
+        new_commit = sweep_prs.apply_acks([dict(row, head="b" * 12)], saved)[0]
+        self.assertEqual(new_commit["bucket"], "real_ci_failure")
+        new_comment = sweep_prs.apply_acks([dict(row, newest_human="2026-02-01T00:00:00Z")], saved)[0]
+        self.assertEqual(new_comment["bucket"], "real_ci_failure")
+
     def test_open_review_thread(self):
         thread = {"isResolved": False, "isOutdated": False, "comments": {"nodes": [
             dict(comment("maint", "2026-01-02T00:00:00Z", "use Clean"), path="a.go")]}}
@@ -131,6 +162,12 @@ class VetTest(unittest.TestCase):
         self.assertIn("ai_disclosure_required", vet_repo.scan_text("## AI use\nRequired. Which tools wrote code?"))
         self.assertIn("issue_first", vet_repo.scan_text("Please open an issue first to discuss the change."))
         self.assertEqual(vet_repo.scan_text("Run the tests with make test."), {})
+
+    def test_bot_checks_reveal_cla_and_dco(self):
+        self.assertEqual(vet_repo.bot_flags(["license/cla", "build (3.12)"]), {"cla_required": "needs_human"})
+        self.assertEqual(vet_repo.bot_flags(["DCO", "lint"]), {"dco_required": "needs_human"})
+        self.assertEqual(vet_repo.bot_flags(["CLA Assistant Lite"]), {"cla_required": "needs_human"})
+        self.assertEqual(vet_repo.bot_flags(["test", "classify", "docs"]), {})
 
     def test_verdict_is_the_worst_flag(self):
         self.assertEqual(vet_repo.verdict_for({}), "go")

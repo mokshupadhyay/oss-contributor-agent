@@ -31,6 +31,19 @@ agent now follows because of it. The agent reads this file once per goal.
 - **Some maintainers ask for a squash.** That is the one case where rewriting the branch is right, and it is the human's call: the agent reports the request and the commands, and does not force-push on its own.
 - **Silence is normal.** One short ping after a week at most.
 
+## Found while using the agent on itself
+
+These came from the first day of running this plugin against the same set of pull requests.
+
+- **Triage must be remembered.** The first sweeps re-flagged the same pull requests every time: red checks that were not ours, maintainers who had said "I will handle it". Reading them again costs time and invites needless comments. Hence `sweep_prs.py --ack`, which hides a triaged pull request until it gets a new commit or a new human comment.
+- **An unresolved thread is not always an open one.** A review thread stays "unresolved" until someone presses the button, even after the fix is pushed and answered. The sweep now treats a thread as answered when our last word is newer than the reviewer's.
+- **CLA bots are invisible in the files.** A project had no mention of a CLA in any file; the requirement only appeared as a `license/cla` check on the pull request. `vet_repo.py` now reads the check names on recent pull requests.
+- **Red checks came in more kinds than expected.** A test tool released a new major version and an existing test started failing on the default branch (no lock file); a lint job died downloading a style pack; a workflow refused to check out fork code; a linter flagged a file the pull request never touched. None needed a change. Each was proven by looking at the log and at the default branch, not assumed.
+- **When review changes the behaviour, the title and description go stale.** After a maintainer asked for the opposite of part of a fix, the pull request still argued for the old behaviour until it was rewritten.
+- **A merged pull request can unblock a held one.** A second fix in the same project waited for the first to merge (one open pull request per repository). The sweep now reminds the agent to check held work on every merge.
+- **Commands in instructions rot too.** One of this plugin's own skills told the agent to run a `gh` command with a flag that does not exist. It was found only by following the skill for real. Instructions need the same testing as code.
+- **The agent cannot install itself.** Installing a plugin that carries hooks is a change to the user's own safety setup, and the harness refused to let the agent do it until the user said yes. That is the right default.
+
 ## Counting honestly
 
 - **A search total can be wrong in both directions.** The first export was capped by the search API and mixed in the author's own organisation's pull requests. The audited number came from checking each pull request: merged, written by the author, merged by someone else, public repository, no push access. Hence `audit_merged.py`.

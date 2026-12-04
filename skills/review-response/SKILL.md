@@ -39,6 +39,14 @@ suites beyond the unit tests. Add a test for each case the reviewer listed, usin
 exactly. Push a new commit on the same branch; never force-push. For a conflict, merge the
 upstream default branch into the branch, resolve, run the tests, push.
 
+If the review changed what the pull request does (for example the reviewer asked you to allow
+something you had rejected), update the title and the description to match, and say in the
+reply that you did. A description that argues for the old behaviour confuses the next reader
+and ends up in the merge commit.
+
+If a request is ambiguous ("fix the other test too"), do the reading that fully covers it, say
+which reading you took, and offer to narrow it.
+
 If the maintainer asks you to squash or rebase, that rewrites the branch and needs a force-push.
 The hook blocks it for you on purpose. Prepare nothing destructive: tell the user what was asked,
 with the exact commands, and let them do it or approve it.

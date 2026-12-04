@@ -30,8 +30,14 @@ large features entirely; they need a design discussion, not a surprise pull requ
 3. Find the cause in the code, not only the symptom. If you cannot explain why it happens, you are not ready to fix it.
 4. Search for prior work, open and closed:
    ```bash
-   gh search prs --repo owner/name "<key words>" --state all --limit 20
-   gh search issues --repo owner/name "<key words>" --state all --limit 20
+   gh search prs --repo owner/name "<key words>" --limit 20      # open and closed; no --state
+   gh search issues --repo owner/name "<key words>" --limit 20
+   ```
+   Try two or three wordings; search matches words, not meaning. Look at the last few merged
+   pull requests too: a recent fix next to yours tells you the status code, wording and test
+   style the maintainer expects.
+   ```bash
+   gh pr list --repo owner/name --state merged --limit 10
    ```
    A closed pull request with a maintainer saying "this is intended" ends the candidate.
 5. Ask whether it is by design. Look at the tests: a test asserting the current behaviour means someone chose it. Look at `git log -S` or `git blame` for the line.

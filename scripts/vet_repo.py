@@ -3,7 +3,8 @@
 
 Usage: vet_repo.py owner/repo [--json]
 
-Reads the contribution files through the GitHub API and flags rules that
+Reads the contribution files through the GitHub API, and the names of the checks
+on recent pull requests (CLA and DCO bots), and flags rules that
 change what the agent may do. It is a keyword screen: the agent must still
 read the files itself before it opens a pull request. A missed rule is the
 agent's fault, not the script's.
@@ -67,6 +68,38 @@ def verdict_for(flags):
     return worst
 
 
+def bot_flags(names):
+    """Flags from the names of checks and statuses on recent pull requests.
+
+    Many projects enforce a CLA or DCO through a bot and never mention it in a
+    file, so the contribution files alone miss it.
+    """
+    found = {}
+    for name in names:
+        low = (name or "").lower()
+        if re.search(r"\bcla\b|cla[-_ ]?assistant|license/cla|contributor licen[cs]e", low):
+            found["cla_required"] = "needs_human"
+        if re.search(r"\bdco\b|signed-off|sign-off", low):
+            found["dco_required"] = "needs_human"
+    return found
+
+
+def recent_check_names(repo, pulls=3):
+    """Names of the checks and statuses on the newest pull requests. Empty on any error."""
+    names = []
+    try:
+        shas = gh(["api", "repos/%s/pulls?state=all&per_page=%d" % (repo, pulls),
+                   "--jq", ".[].head.sha"], retries=2).split()
+        for sha in shas:
+            names += gh(["api", "repos/%s/commits/%s/status" % (repo, sha),
+                         "--jq", ".statuses[].context"], retries=2).splitlines()
+            names += gh(["api", "repos/%s/commits/%s/check-runs" % (repo, sha),
+                         "--jq", ".check_runs[].name"], retries=2).splitlines()
+    except RuntimeError:
+        pass
+    return names
+
+
 def fetch(repo, path):
     try:
         raw = gh(["api", "repos/%s/contents/%s" % (repo, path), "--jq", ".content"], retries=2)
@@ -97,6 +130,10 @@ def main():
         for flag, value in hits.items():
             flags[flag] = value
             evidence.setdefault(flag, path)
+    for flag, value in bot_flags(recent_check_names(args.repo)).items():
+        if flag not in flags:
+            flags[flag] = value
+            evidence[flag] = "a check on recent pull requests"
     result = {"repo": args.repo, "verdict": verdict_for(flags), "flags": flags,
               "evidence": evidence, "files_read": read,
               "note": "keyword screen only: read the files before acting"}

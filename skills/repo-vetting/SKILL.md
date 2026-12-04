@@ -35,7 +35,8 @@ Also check by hand:
 python3 $S/vet_repo.py owner/name
 ```
 
-The script is a keyword screen. It tells you where to look; it does not replace reading. Read
+It reads the contribution files and the names of the checks on recent pull requests, because
+many projects enforce a CLA or DCO through a bot and never write it down. The script is a keyword screen. It tells you where to look; it does not replace reading. Read
 `CONTRIBUTING`, any `AGENTS.md` / `CLAUDE.md` / AI policy, the pull request template, and the
 last few merged pull requests from outside authors (title style, test expectations, changelog
 habits, how big they are).

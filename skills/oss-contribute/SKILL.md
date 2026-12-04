@@ -22,6 +22,11 @@ The session-start line gives two paths:
   - `state/ledger.jsonl`: what happened to each pull request (written by `score.py event`).
   - `work/`: clones. Do all repository work here so the safety hook applies.
 
+Keep `STATE.md` in sections so a later tick can find things: **Waiting on the user** (with
+links), **Held** (finished work that cannot be published yet, with the reason and what unblocks
+it), **Candidates** (bugs with their reproduction), **Repositories** (rules and commands already
+read).
+
 If `config.json` is missing, stop and tell the user to run `/oss-contributor:setup`.
 
 ## The loop
@@ -34,6 +39,7 @@ maintainer who took the time to review is waiting on you.
 3. **Record**: `score.py event` for each merge, close, approval or correction; update `STATE.md`.
 4. **Check the limits and the goal** with `python3 $S/goal.py show`. If it reports `done`, write the final report and stop the loop.
 5. **Contribute**, only if the limits leave room: pick a repository (`repo-vetting`), find and prove a bug (`bug-hunt`), fix it (`fix-and-verify`), open the pull request (`pr-writing`).
+   If the user already has more open pull requests than `max_open_prs`, skip this step: the tick is maintenance only until the number comes down.
 6. **Report** in a few lines: what changed, what is waiting on the user, what is next.
 
 ## Permission profiles

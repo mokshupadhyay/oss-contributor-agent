@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+From the first day of real use.
+
+- Sweep: `--ack` remembers a triaged pull request until it gets a new commit or a new human comment; a review thread that was answered no longer counts as open; the last human comment shows its date.
+- Rules check: detects CLA and DCO bots from the checks on recent pull requests.
+- Skills: fixed a wrong `gh search` command in `bug-hunt`; more kinds of red check in `pr-sweep`; held work is re-checked on every merge; title and description are updated when review changes the behaviour; maintenance-only ticks when over the open limit.
+- Added a plugin icon. Python 3.10 or newer.
+
 ## 0.1.0
 
 First version.
